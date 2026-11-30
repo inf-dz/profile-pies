@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#211f1d"><title>لوحة تحكم بروفايل | PROFILE PIES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--o:#f4511e;--ink:#211f1d;--muted:#7d7771;--bg:#f5f6f8;--line:#e9e9ed;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Cairo,Arial,sans-serif;color:var(--ink)}button,input,textarea,select{font:inherit}.shell{min-height:100vh}.bar{height:70px;background:#211f1d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 4%;position:sticky;top:0;z-index:4}.brand{font-weight:900;font-size:16px}.brand span{color:#ffd21c}.bar small{color:#c6c1bd;font-size:11px}.wrap{width:min(1120px,92%);margin:32px auto}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 28px #19130e08;margin-bottom:18px}.login{max-width:480px;margin:9vh auto}.logo{width:76px;height:76px;border-radius:20px;background:#fff0e8;display:grid;place-items:center;color:var(--o);font-size:30px;margin:0 auto 15px}.center{text-align:center}.muted{color:var(--muted);font-size:12px;line-height:1.9}.field{display:flex;flex-direction:column;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:900}.field input,.field textarea,.field select{width:100%;padding:12px 13px;border:1px solid #dedee4;border-radius:11px;outline:none;background:#fff;font-size:13px}.field input:focus,.field textarea:focus{border-color:var(--o);box-shadow:0 0 0 3px #f4511e15}.btn{border:0;background:var(--o);color:#fff;padding:12px 19px;border-radius:11px;font-weight:900;font-size:12px;cursor:pointer}.btn.secondary{background:#272421}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:wait}.full{width:100%}.notice{padding:12px 14px;border-radius:11px;font-size:12px;line-height:1.8;margin:14px 0;background:#fff6df;color:#805b13}.notice.danger{background:#fff0ed;color:#a9341b}.notice.success{background:#eaf8ef;color:#176b38}.hidden{display:none!important}.dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.dashboard-head h1{font-size:24px;margin:0}.stats{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#fff4ed;color:#b63c16;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:900}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);background:#fff;padding:9px 15px;border-radius:30px;font-size:12px;font-weight:900;cursor:pointer}.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}.editor-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.edit-item{border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}.edit-item .meta{font-size:10px;color:#938c85;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}.edit-item textarea{min-height:66px;resize:vertical}.edit-item input{direction:ltr;text-align:left}.preview{max-width:100%;height:100px;object-fit:cover;border-radius:9px;display:block;margin:8px 0;background:#f2eee9}.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.sticky-save{position:sticky;bottom:12px;z-index:3;background:#211f1d;color:#fff;padding:12px;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px #0002;margin-top:18px}.sticky-save small{font-size:11px;color:#d3ceca}.token-note{font-size:11px;color:#817a74;line-height:1.9}.section-title{font-size:16px;margin:0 0 8px}.empty{padding:30px;text-align:center;color:#777}.footer{text-align:center;color:#9a938d;font-size:10px;padding:25px}
+@media(max-width:700px){.wrap{margin:18px auto}.card{padding:17px}.editor-list{grid-template-columns:1fr}.bar{height:62px}.dashboard-head h1{font-size:20px}.sticky-save{align-items:flex-start;flex-direction:column}.sticky-save .btn{width:100%}}
+</style></head>
+<body>
+<div class="shell">
+<header class="bar"><div class="brand">PROFILE <span>PIES</span> <small> / لوحة التحكم</small></div><small id="connectionLabel">إدارة محتوى الموقع</small></header>
+<main class="wrap">
+<section id="loginView" class="card login">
+<div class="logo">✎</div><div class="center"><h1 style="font-size:23px;margin:0">لوحة تحكم بروفايل</h1><p class="muted">سجّل الدخول لإدارة محتوى موقع PROFILE PIES.</p></div>
+<div id="loginNotice" class="notice hidden"></div>
+<div id="passwordStep"><div class="field"><label>كلمة مرور لوحة التحكم</label><input id="password" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password"></div><button class="btn full" id="passwordBtn">متابعة</button></div>
+<div id="tokenStep" class="hidden"><div class="notice">أدخل GitHub Personal Access Token بصلاحية Contents: Read and write للمستودع المستهدف. لن يتم حفظ التوكن في المتصفح.</div>
+<div class="field"><label>GitHub Token</label><input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></div>
+<div class="field"><label>اسم المستودع (owner/repository)</label><input id="repo" placeholder="username/profile-pies"></div>
+<div class="field"><label>الفرع</label><input id="branch" value="main"></div>
+<div class="field"><label>مسار ملف الموقع داخل المستودع</label><input id="filePath" value="index.html"></div>
+<button class="btn full" id="connectBtn">اتصال بالمستودع وفتح الداشبورد</button></div>
+<p class="token-note">مهم: كلمة المرور داخل صفحة ثابتة ليست حماية حقيقية؛ أي شخص يستطيع فحص كود الصفحة. الحماية الفعلية هنا تعتمد على عدم مشاركة التوكن، وإنشاء توكن محدود لمستودع واحد فقط.</p>
+</section>
+
+<section id="editorView" class="hidden">
+<div class="card"><div class="dashboard-head"><div><h1>محرر محتوى الموقع</h1><p class="muted" id="repoLabel">متصل بالمستودع</p></div><div class="stats"><span class="pill" id="textCount">النصوص: 0</span><span class="pill" id="imageCount">الصور: 0</span><span class="pill" id="linkCount">الروابط: 0</span></div></div>
+<div class="notice">عدّل النصوص وروابط الصور والروابط الظاهرة في الموقع، ثم اضغط «حفظ التعديلات». سيتم إنشاء Commit مباشر في GitHub، وبعدها قد يحتاج الموقع دقائق قليلة ليعرض النسخة الجديدة.</div>
+<div class="actions"><button class="btn ghost" id="reloadBtn">إعادة تحميل آخر نسخة من GitHub</button><button class="btn ghost" id="logoutBtn">خروج ومسح التوكن</button><a class="btn ghost" id="viewSite" target="_blank" rel="noopener">فتح الموقع</a></div></div>
+<div class="card"><h2 class="section-title">محتوى الصفحة</h2><p class="muted">اختر القسم المطلوب. الحقول تتولد تلقائياً من محتوى ملف HTML الحالي.</p>
+<div class="tabs" id="editorTabs"><button class="tab active" data-kind="texts">النصوص والعناوين</button><button class="tab" data-kind="images">الصور</button><button class="tab" data-kind="links">الروابط</button><button class="tab" data-kind="colors">الألوان الأساسية</button></div>
+<div id="editorList" class="editor-list"></div>
+<div class="sticky-save"><div><strong>التغييرات غير المحفوظة</strong><br><small id="changeStatus">جاهز للتعديل</small></div><button class="btn" id="saveBtn">حفظ التعديلات في GitHub</button></div>
+</div>
+</section>
+<div class="footer">PROFILE PIES · لوحة إدارة ثابتة بدون قاعدة بيانات أو باك إند</div>
+</main></div>
+<script>
+const PASSCODE="infinite3316";
+const qs=new URLSearchParams(location.search);
+const siteUrl=qs.get("site")||"";
+let token="",owner="",repoName="",branch="main",filePath="index.html",fileSha="",originalHTML="",doc=null,items=[],dirty=false,activeKind="texts";
+const $=id=>document.getElementById(id);
+function showNotice(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="notice "+type;el.classList.remove("hidden")}
+function b64ToUtf8(b64){const bin=atob(b64.replace(/\n/g,""));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function utf8ToB64(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+function parseRepoGuess(){try{const u=new URL(siteUrl);const host=u.hostname.split(".");if(host.length>=3&&host[1]==="github"&&host[2]==="io"){owner=host[0];const p=u.pathname.split("/").filter(Boolean);repoName=p[0]||owner;filePath=p.length?"index.html":"index.html";$("repo").value=owner+"/"+repoName;$("filePath").value=filePath;} }catch(e){}}
+if(location.hash==="#dashboard"){parseRepoGuess()}
+$("passwordBtn").onclick=()=>{if($("password").value===PASSCODE){$("passwordStep").classList.add("hidden");$("tokenStep").classList.remove("hidden");$("password").value="";}else showNotice("loginNotice","كلمة المرور غير صحيحة.","danger")};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("passwordBtn").click()});
+$("connectBtn").onclick=connect;
+async function connect(){
+ token=$("token").value.trim();const full=$("repo").value.trim();branch=$("branch").value.trim()||"main";filePath=$("filePath").value.trim()||"index.html";
+ const parts=full.split("/");if(parts.length!==2||!token){showNotice("loginNotice","تأكد من إدخال التوكن واسم المستودع بصيغة owner/repository.","danger");return}
+ [owner,repoName]=parts;
+ $("connectBtn").disabled=true;$("connectBtn").textContent="جاري الاتصال...";
+ try{await loadFile();$("loginView").classList.add("hidden");$("editorView").classList.remove("hidden");$("repoLabel").textContent=full+" · "+branch+" · "+filePath;$("viewSite").href=siteUrl||"https://"+owner+".github.io/"+(repoName===owner?"":repoName+"/");}
+ catch(e){showNotice("loginNotice",e.message||"فشل الاتصال. راجع التوكن والصلاحيات وبيانات المستودع.","danger")}
+ finally{$("connectBtn").disabled=false;$("connectBtn").textContent="اتصال بالمستودع وفتح الداشبورد"}
+}
+async function api(path,options={}){const res=await fetch("https://api.github.com"+path,{...options,headers:{Accept:"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...(options.headers||{})}});let data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.message||"GitHub API error: "+res.status);return data}
+async function loadFile(){
+ const data=await api(`/repos/${owner}/${repoName}/contents/${filePath.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(branch)}`);
+ if(Array.isArray(data)||!data.content)throw new Error("المسار لا يشير إلى ملف HTML نصي.");
+ fileSha=data.sha;originalHTML=b64ToUtf8(data.content);doc=new DOMParser().parseFromString(originalHTML,"text/html");buildItems();renderEditor("texts");dirty=false;$("changeStatus").textContent="تم تحميل آخر نسخة من GitHub.";
+}
+function elementPath(el){let parts=[];while(el&&el.nodeType===1&&el!==doc.documentElement){let ix=1,sib=el;while((sib=sib.previousElementSibling))if(sib.tagName===el.tagName)ix++;parts.unshift(el.tagName.toLowerCase()+":nth-of-type("+ix+")");el=el.parentElement}return "html > "+parts.join(" > ")}
+function buildItems(){
+ items=[];let ti=0,ii=0,li=0;
+ doc.body.querySelectorAll("*").forEach(el=>{
+  if(["SCRIPT","STYLE","NOSCRIPT","SVG","PATH"].includes(el.tagName))return;
+  const direct=[...el.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim());
+  direct.forEach(node=>{items.push({kind:"texts",id:"t"+(++ti),path:elementPath(el),text:node.nodeValue,tag:el.tagName.toLowerCase(),nodeIndex:[...el.childNodes].indexOf(node),nodeValue:node.nodeValue});});
+  if(el.tagName==="IMG")items.push({kind:"images",id:"i"+(++ii),path:elementPath(el),src:el.getAttribute("src")||"",alt:el.getAttribute("alt")||""});
+  if(el.tagName==="A")items.push({kind:"links",id:"l"+(++li),path:elementPath(el),href:el.getAttribute("href")||"",label:el.innerText.trim().slice(0,90)});
+ });
+ const css=doc.querySelector("style")?.textContent||"";
+ ["--orange","--yellow","--ink","--cream"].forEach(name=>{const m=css.match(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+":\\s*([^;]+)"));items.push({kind:"colors",id:name,name,value:m?m[1].trim():"#f4511e"})});
+ $("textCount").textContent="النصوص: "+items.filter(x=>x.kind==="texts").length;$("imageCount").textContent="الصور: "+items.filter(x=>x.kind==="images").length;$("linkCount").textContent="الروابط: "+items.filter(x=>x.kind==="links").length;
+}
+function renderEditor(kind){
+ activeKind=kind;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.kind===kind));
+ const list=$("editorList");list.innerHTML="";const filtered=items.filter(x=>x.kind===kind);
+ if(!filtered.length){list.innerHTML='<div class="empty">لا توجد عناصر في هذا القسم.</div>';return}
+ filtered.forEach((item,index)=>{
+  const box=document.createElement("div");box.className="edit-item";
+  const meta=document.createElement("div");meta.className="meta";meta.innerHTML=`<span>${kind==="texts"?"نص / "+item.tag:kind==="images"?"صورة":kind==="links"?"رابط":"متغير لون"}</span><span>${index+1}</span>`;box.append(meta);
+  if(kind==="texts"){const inp=document.createElement("textarea");inp.value=item.text;inp.addEventListener("input",()=>{item.newText=inp.value;markDirty()});box.append(inp)}
+  if(kind==="images"){const img=document.createElement("img");img.className="preview";img.src=item.src;img.onerror=()=>img.style.opacity=".25";box.append(img);const label=document.createElement("label");label.className="muted";label.textContent="رابط الصورة (URL)";box.append(label);const inp=document.createElement("input");inp.value=item.src;inp.placeholder="https://...";inp.addEventListener("input",()=>{item.newSrc=inp.value;img.src=inp.value;markDirty()});box.append(inp);const alt=document.createElement("input");alt.style.marginTop="8px";alt.value=item.alt;alt.placeholder="وصف الصورة";alt.addEventListener("input",()=>{item.newAlt=alt.value;markDirty()});box.append(alt)}
+  if(kind==="links"){const label=document.createElement("div");label.className="muted";label.textContent="النص: "+item.label;box.append(label);const inp=document.createElement("input");inp.value=item.href;inp.placeholder="https://... أو #section";inp.addEventListener("input",()=>{item.newHref=inp.value;markDirty()});box.append(inp)}
+  if(kind==="colors"){const label=document.createElement("label");label.textContent=item.name;label.className="muted";box.append(label);const inp=document.createElement("input");inp.value=item.value;inp.placeholder="#f4511e";inp.addEventListener("input",()=>{item.newValue=inp.value;markDirty()});box.append(inp)}
+  list.append(box);
+ });
+}
+function markDirty(){dirty=true;$("changeStatus").textContent="هناك تعديلات لم تُحفظ بعد."}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>renderEditor(t.dataset.kind));
+function applyChanges(){
+ items.filter(x=>x.kind==="texts"&&x.newText!==undefined).forEach(x=>{const el=doc.querySelector(x.path);if(el&&el.childNodes[x.nodeIndex]?.nodeType===3)el.childNodes[x.nodeIndex].nodeValue=x.newText});
+ items.filter(x=>x.kind==="images").forEach(x=>{if(x.newSrc!==undefined||x.newAlt!==undefined){const el=doc.querySelector(x.path);if(el){if(x.newSrc!==undefined)el.setAttribute("src",x.newSrc);if(x.newAlt!==undefined)el.setAttribute("alt",x.newAlt)}}});
+ items.filter(x=>x.kind==="links"&&x.newHref!==undefined).forEach(x=>{const el=doc.querySelector(x.path);if(el)el.setAttribute("href",x.newHref)});
+ items.filter(x=>x.kind==="colors"&&x.newValue!==undefined).forEach(x=>{const style=doc.querySelector("style");if(style){const re=new RegExp("("+x.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*:\\s*)([^;]+)");style.textContent=style.textContent.replace(re,"$1"+x.newValue)}});
+ return "<!doctype html>\n"+doc.documentElement.outerHTML;
+}
+$("saveBtn").onclick=async()=>{
+ if(!dirty){$("changeStatus").textContent="لا توجد تغييرات جديدة.";return}
+ $("saveBtn").disabled=true;$("saveBtn").textContent="جاري الحفظ...";
+ try{const updated=applyChanges();const result=await api(`/repos/${owner}/${repoName}/contents/${filePath.split("/").map(encodeURIComponent).join("/")}`,{method:"PUT",body:JSON.stringify({message:"Update website content from Profile Pies dashboard",content:utf8ToB64(updated),sha:fileSha,branch})});
+ fileSha=result.content.sha;originalHTML=updated;doc=new DOMParser().parseFromString(updated,"text/html");buildItems();renderEditor(activeKind);dirty=false;$("changeStatus").textContent="تم الحفظ بنجاح! Commit: "+result.commit.sha.slice(0,7);
+ }catch(e){$("changeStatus").textContent="تعذر الحفظ: "+e.message}
+ finally{$("saveBtn").disabled=false;$("saveBtn").textContent="حفظ التعديلات في GitHub"}
+};
+$("reloadBtn").onclick=async()=>{if(dirty&&!confirm("ستفقد التغييرات غير المحفوظة. هل تريد المتابعة؟"))return;try{await loadFile()}catch(e){alert(e.message)}};
+$("logoutBtn").onclick=()=>{token="";$("token").value="";$("editorView").classList.add("hidden");$("loginView").classList.remove("hidden");$("passwordStep").classList.remove("hidden");$("tokenStep").classList.add("hidden")};
+</script></body></html>
