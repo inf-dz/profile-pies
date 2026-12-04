@@ -1,0 +1,79 @@
+name: Optimize uploaded images to WebP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/uploads/**'
+      - 'index.html'
+      - 'dashboard.html'
+
+permissions:
+  contents: write
+
+jobs:
+  webp:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow
+        run: python -m pip install --upgrade Pillow
+      - name: Convert images and update references
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import re
+
+          root = Path('.')
+          uploads = root / 'assets' / 'uploads'
+          converted = {}
+          for src in uploads.rglob('*'):
+              if not src.is_file() or src.suffix.lower() not in {'.jpg', '.jpeg', '.png'}:
+                  continue
+              dst = src.with_suffix('.webp')
+              with Image.open(src) as im:
+                  if im.mode not in ('RGB', 'RGBA'):
+                      im = im.convert('RGBA' if 'transparency' in im.info else 'RGB')
+                  im.save(dst, 'WEBP', quality=84, method=6)
+              converted[src.relative_to(root).as_posix()] = dst.relative_to(root).as_posix()
+              print(f'{src} -> {dst} ({src.stat().st_size} -> {dst.stat().st_size} bytes)')
+
+          # Update every text-based project file so no page or saved config keeps old image paths.
+          text_exts = {'.html', '.js', '.css', '.json', '.md', '.txt', '.xml', '.yml', '.yaml'}
+          for file in root.rglob('*'):
+              if not file.is_file() or '.git' in file.parts or file.suffix.lower() not in text_exts:
+                  continue
+              try:
+                  data = file.read_text(encoding='utf-8')
+              except UnicodeDecodeError:
+                  continue
+              updated = data
+              for old, new in converted.items():
+                  updated = updated.replace(old, new)
+                  updated = updated.replace(Path(old).name, Path(new).name)
+              if updated != data:
+                  file.write_text(updated, encoding='utf-8')
+
+          # Remove originals only after successful conversion and reference replacement.
+          for old in converted:
+              (root / old).unlink()
+          print(f'Converted {len(converted)} raster images.')
+          PY
+      - name: Commit optimized images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/uploads .
+          if ! git diff --cached --quiet; then
+            git commit -m "Optimize uploaded images as WebP"
+            git push
+          else
+            echo "No image changes to commit."
+          fi
