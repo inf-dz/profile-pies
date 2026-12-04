@@ -362,8 +362,29 @@ footer{background:#211f1d;color:white;padding:28px 0}.footer-inner{display:flex;
 <a class="whatsapp-float" href="#contact">تواصل معنا</a>
 <script>
 const panels=[...document.querySelectorAll('.panel')];
-const pieGroups=[...document.querySelectorAll('#pieGrid .pie-group')];
+const pieGrid=document.getElementById('pieGrid');
+const pieGroups=pieGrid?[...pieGrid.querySelectorAll(':scope > .pie-group')]:[];
+const menuTabs=document.getElementById('menuTabs');
 let activeGroup=0;
+
+// Build pie-category buttons from the actual groups in the menu.
+// This keeps the public menu in sync with groups added through the dashboard.
+function buildPieTabs(){
+  if(!menuTabs)return;
+  menuTabs.replaceChildren();
+  pieGroups.forEach((group,index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='tab'+(index===activeGroup?' active':'');
+    button.dataset.panel='pies';
+    button.dataset.category=String(index);
+    button.setAttribute('aria-pressed',String(index===activeGroup));
+    const label=document.createElement('span');
+    label.textContent=group.querySelector('.pie-group-head h3')?.textContent.trim()||('قسم الفطائر '+(index+1));
+    button.append(label);
+    menuTabs.append(button);
+  });
+}
 
 function filterItems(){
   const active=document.querySelector('.panel:not([hidden])');
@@ -375,9 +396,6 @@ function filterItems(){
 
 function showGroup(index){
   if(!pieGroups.length)return;
-  // Always reactivate the pies panel when a pie category is selected.
-  // Without this, switching to drinks/add-ons leaves the pies panel hidden,
-  // so its category buttons appear unresponsive when the user returns.
   panels.forEach(panel=>{panel.hidden=panel.id!=='pies';});
   activeGroup=Math.max(0,Math.min(index,pieGroups.length-1));
   pieGroups.forEach((group,i)=>{group.hidden=i!==activeGroup;});
@@ -389,13 +407,14 @@ function showGroup(index){
   filterItems();
 }
 
-document.querySelectorAll('#menuTabs [data-category]').forEach(button=>{
-  button.type='button';
-  button.addEventListener('click',()=>{
-    document.querySelectorAll('#menuTabs [data-category]').forEach(item=>item.classList.remove('active'));
+buildPieTabs();
+if(menuTabs){
+  menuTabs.addEventListener('click',event=>{
+    const button=event.target.closest('[data-category]');
+    if(!button||!menuTabs.contains(button))return;
     showGroup(Number(button.dataset.category||0));
   });
-});
+}
 
 document.querySelectorAll('.menu-other-categories [data-panel]').forEach(button=>{
   button.type='button';
