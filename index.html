@@ -428,6 +428,15 @@ function filterItems(){
   if(empty)empty.hidden=true;
 }
 
+function scrollToChosenSection(target){
+  if(!target)return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const header=document.querySelector('header, .site-header, .main-header');
+    const offset=(header?.getBoundingClientRect().height||0)+16;
+    const top=target.getBoundingClientRect().top+window.scrollY-offset;
+    window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+  }));
+}
 function showGroup(index){
   if(!pieGroups.length)return;
   panels.forEach(panel=>{panel.hidden=panel.id!=='pies';});
@@ -439,6 +448,7 @@ function showGroup(index){
     button.setAttribute('aria-pressed',String(active));
   });
   filterItems();
+  scrollToChosenSection(pieGroups[activeGroup]);
 }
 
 buildPieTabs();
@@ -460,6 +470,7 @@ document.querySelectorAll('.menu-other-categories [data-panel]').forEach(button=
     });
     document.querySelectorAll('#menuTabs [data-category]').forEach(item=>item.classList.remove('active'));
     filterItems();
+    scrollToChosenSection(document.getElementById(panelId));
   });
 });
 
