@@ -314,10 +314,8 @@ footer{background:#211f1d;color:white;padding:28px 0}.footer-inner{display:flex;
     <button class="tab" data-panel="pies" data-category="2"><span>فطائر الدجاج</span></button>
     <button class="tab" data-panel="pies" data-category="3"><span>الحلو</span></button>
     <button class="tab" data-panel="pies" data-category="4"><span>الأجبان</span></button>
-  </div>
-  <div class="menu-other-categories" aria-label="أقسام أخرى">
-    <button class="tab" data-panel="drinks">المشروبات</button>
-    <button class="tab" data-panel="addons">الإضافات</button>
+    <button class="tab" type="button" data-panel="drinks">المشروبات</button>
+    <button class="tab" type="button" data-panel="addons">الإضافات</button>
   </div>
 </div>
 
@@ -421,6 +419,14 @@ function buildPieTabs(){
     button.append(label);
     menuTabs.append(button);
   });
+  ['drinks','addons'].forEach((panelId)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='tab';
+    button.dataset.panel=panelId;
+    button.textContent=panelId==='drinks'?'المشروبات':'الإضافات';
+    menuTabs.append(button);
+  });
 }
 
 function filterItems(){
@@ -462,25 +468,23 @@ function showGroup(index, shouldScroll=true){
 buildPieTabs();
 if(menuTabs){
   menuTabs.addEventListener('click',event=>{
-    const button=event.target.closest('[data-category]');
+    const button=event.target.closest('button[data-panel]');
     if(!button||!menuTabs.contains(button))return;
-    showGroup(Number(button.dataset.category||0));
-  });
-}
-
-document.querySelectorAll('.menu-other-categories [data-panel]').forEach(button=>{
-  button.type='button';
-  button.addEventListener('click',()=>{
+    if(button.hasAttribute('data-category')){
+      showGroup(Number(button.dataset.category||0));
+      return;
+    }
     const panelId=button.dataset.panel;
     panels.forEach(panel=>{panel.hidden=panel.id!==panelId;});
-    document.querySelectorAll('.menu-other-categories [data-panel]').forEach(item=>{
-      item.classList.toggle('active',item===button);
+    menuTabs.querySelectorAll('button').forEach(item=>{
+      const active=item===button;
+      item.classList.toggle('active',active);
+      item.setAttribute('aria-pressed',String(active));
     });
-    document.querySelectorAll('#menuTabs [data-category]').forEach(item=>item.classList.remove('active'));
     filterItems();
     scrollToChosenSection(document.getElementById(panelId));
   });
-});
+}
 
 document.querySelectorAll('a[href="#menu"],a[href="#menuTabs"]').forEach(link=>{
   link.addEventListener('click',()=>{
@@ -529,3 +533,60 @@ if(!location.hash){window.scrollTo(0,0);window.addEventListener('pageshow',()=>{
 
 
 </body></html>
+
+/* Refined category navigation: orange tray, balanced white buttons */
+.menu-navigation{
+  background:#f15a16!important;
+  border:0!important;
+  border-radius:16px;
+  padding:14px!important;
+  box-shadow:0 8px 22px rgba(120,48,8,.12);
+}
+.menu-nav-heading h2{color:#fff!important}
+.menu-nav-kicker{color:#fff!important;opacity:.88}
+#menuTabs{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(52px,auto);
+  gap:9px!important;
+  width:100%;
+  align-items:stretch;
+}
+#menuTabs>.tab{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0;
+  min-height:52px!important;
+  height:100%;
+  margin:0!important;
+  padding:9px 7px!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  color:#a94316!important;
+  font-size:clamp(11px,1.5vw,13px)!important;
+  font-weight:850!important;
+  line-height:1.3!important;
+  text-align:center;
+  white-space:normal;
+  box-shadow:0 3px 9px rgba(93,35,8,.10)!important;
+  transition:background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+#menuTabs>.tab.active,
+#menuTabs>.tab[aria-pressed="true"]{
+  background:#d9470b!important;
+  border-color:#fff!important;
+  color:#fff!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 4px 12px rgba(91,31,5,.22)!important;
+}
+#menuTabs>.tab:active{transform:scale(.98)}
+@media(max-width:700px){
+  .menu-navigation{padding:11px!important;border-radius:14px}
+  #menuTabs{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:7px!important;grid-auto-rows:minmax(49px,auto)}
+  #menuTabs>.tab{grid-column:span 2;min-height:49px!important;padding:7px 4px!important;font-size:11px!important;border-radius:10px!important}
+  #menuTabs>.tab:nth-child(5){grid-column:2 / span 2}
+  #menuTabs>.tab:nth-child(6){grid-column:4 / span 2}
+  #menuTabs>.tab:nth-child(7){grid-column:6 / span 2}
+}
