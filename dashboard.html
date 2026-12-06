@@ -50,7 +50,7 @@ function productsPage(kind){
   let h=`<div class="pie-help"><b>طريقة إدارة الفطائر:</b> كل مجموعة تمثل نوع فطيرة (هوت دوق، دجاج، حلوة قشطة...). داخل المجموعة أضف كروت الأحجام أو الخيارات التابعة لها. اسم المجموعة يظهر كعنوان في الموقع، وكل كرت له صورة وتفاصيل وسعر مستقل.</div>
   <div class="card"><div class="section-head"><div><h2>أنواع الفطائر ومجموعاتها</h2><div class="muted">${groups.length} أنواع · ${els.length} كرت/خيار</div></div><button class="btn" id="addPieGroup">＋ إضافة نوع فطيرة جديد</button></div>`;
   h+=`<div class="card"><div class="section-head"><div><h2>ترتيب أزرار أقسام المنيو</h2><div class="muted">استخدم الأسهم لتغيير ترتيب مجموعات الفطائر والمشروبات والإضافات في الموقع.</div></div></div><div class="items" data-order-list>`;
-  [...groups.map((g,i)=>({label:txt(g,'.pie-group-head h3'),type:'pie',index:i})),...all('#menuTabs > [data-panel="drinks"], #menuTabs > [data-panel="addons"]).map((el,i)=>({label:el.textContent.trim(),type:el.dataset.panel,index:i}))].forEach((item,i)=>{h+=`<div class="item order-row" data-order-type="${item.type}" data-order-index="${item.index}"><div class="item-top"><div class="item-title">${esc(item.label)}</div><div class="actions"><button class="btn light" type="button" data-order-up aria-label="تحريك لأعلى">↑</button><button class="btn light" type="button" data-order-down aria-label="تحريك لأسفل">↓</button></div></div></div>`});
+  [...groups.map((g,i)=>({label:txt(g,'.pie-group-head h3'),type:'pie',index:i})),...all('#menuTabs > [data-panel="drinks"], #menuTabs > [data-panel="addons"]').map((el,i)=>({label:el.textContent.trim(),type:el.dataset.panel,index:i}))].forEach((item,i)=>{h+=`<div class="item order-row" data-order-type="${item.type}" data-order-index="${item.index}"><div class="item-top"><div class="item-title">${esc(item.label)}</div><div class="actions"><button class="btn light" type="button" data-order-up aria-label="تحريك لأعلى">↑</button><button class="btn light" type="button" data-order-down aria-label="تحريك لأسفل">↓</button></div></div></div>`});
   h+=`</div><p class="helper">ترتيب الأزرار في القائمة دي هو نفس الترتيب الظاهر للزوار. احفظ وانشر بعد الانتهاء.</p></div>`;
   groups.forEach((group,gi)=>{
    const cards=[...group.querySelectorAll(':scope > .menu-grid > .product-card')];
@@ -98,7 +98,7 @@ function bindPage(){
   if(orderList){orderList.querySelectorAll('.order-row').forEach(row=>{
    const move=dir=>{const type=row.dataset.orderType,idx=Number(row.dataset.orderIndex);
     if(type==='pie'){const groups=[...doc.querySelectorAll('#pieGrid > .pie-group')],node=groups[idx],target=groups[idx+dir];if(!node||!target)return;dir<0?node.before(target):node.after(target)}
-    else{const nodes=[...doc.querySelectorAll('#menuTabs > [data-panel="drinks"], #menuTabs > [data-panel="addons"])],node=nodes[idx],target=nodes[idx+dir];if(!node||!target)return;dir<0?node.before(target):node.after(target)}
+    else{const nodes=[...doc.querySelectorAll('#menuTabs > [data-panel="drinks"], #menuTabs > [data-panel="addons"]')],node=nodes[idx],target=nodes[idx+dir];if(!node||!target)return;dir<0?node.before(target):node.after(target)}
     mark();renderPage('pies');
    };
    row.querySelector('[data-order-up]').onclick=()=>move(-1);row.querySelector('[data-order-down]').onclick=()=>move(1);
