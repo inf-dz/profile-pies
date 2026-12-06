@@ -433,7 +433,10 @@ function scrollToChosenSection(target){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const header=document.querySelector('header, .site-header, .main-header');
     const offset=(header?.getBoundingClientRect().height||0)+16;
-    const top=target.getBoundingClientRect().top+window.scrollY-offset;
+    // Align the first product card with the visible area, not the group heading.
+    const firstCard=target.matches('.product-card')?target:target.querySelector('.product-card');
+    const anchor=firstCard||target;
+    const top=anchor.getBoundingClientRect().top+window.scrollY-offset;
     window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
   }));
 }
