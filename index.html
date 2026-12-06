@@ -254,6 +254,9 @@ footer{background:#211f1d;color:white;padding:28px 0}.footer-inner{display:flex;
 #menuTabs .tab,.menu-other-categories .tab{width:100%;min-height:48px;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;margin:0;border-radius:13px;padding:10px 12px;line-height:1.4}
 .menu-other-categories{margin-top:8px}
 @media(max-width:520px){#menuTabs,.menu-other-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#menuTabs .tab,.menu-other-categories .tab{min-height:44px;font-size:11px}}
+/* Keep category controls below the sticky site header so they never cover menu cards */
+.menu-navigation{top:76px}
+@media(max-width:720px){.menu-navigation{top:66px}}
 /* Back to top */
 .back-to-top{position:fixed;right:20px;bottom:22px;z-index:60;width:48px;height:48px;border:0;border-radius:16px;background:#24180f;color:#fff;box-shadow:0 8px 25px #0003;font-size:23px;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s}
 .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
@@ -431,16 +434,18 @@ function filterItems(){
 function scrollToChosenSection(target){
   if(!target)return;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const header=document.querySelector('header, .site-header, .main-header');
-    const offset=(header?.getBoundingClientRect().height||0)+16;
-    // Align the first product card with the visible area, not the group heading.
+    const header=document.querySelector('header');
+    const stickyMenu=document.querySelector('.menu-navigation');
+    const headerHeight=header?.getBoundingClientRect().height||0;
+    const menuHeight=stickyMenu?.getBoundingClientRect().height||0;
+    const offset=headerHeight+menuHeight+18;
     const firstCard=target.matches('.product-card')?target:target.querySelector('.product-card');
     const anchor=firstCard||target;
     const top=anchor.getBoundingClientRect().top+window.scrollY-offset;
     window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
   }));
 }
-function showGroup(index){
+function showGroup(index, shouldScroll=true){
   if(!pieGroups.length)return;
   panels.forEach(panel=>{panel.hidden=panel.id!=='pies';});
   activeGroup=Math.max(0,Math.min(index,pieGroups.length-1));
@@ -451,7 +456,7 @@ function showGroup(index){
     button.setAttribute('aria-pressed',String(active));
   });
   filterItems();
-  scrollToChosenSection(pieGroups[activeGroup]);
+  if(shouldScroll)scrollToChosenSection(pieGroups[activeGroup]);
 }
 
 buildPieTabs();
@@ -483,7 +488,7 @@ document.querySelectorAll('a[href="#menu"],a[href="#menuTabs"]').forEach(link=>{
     if(menu)setTimeout(()=>menu.scrollIntoView({behavior:'smooth',block:'start'}),0);
   });
 });
-showGroup(0);
+showGroup(0,false);
 
 function initProductCarousels(){document.querySelectorAll('.product-card .product-image').forEach(box=>{if(box.dataset.carouselReady)return;const imgs=[...box.querySelectorAll('img')];if(imgs.length<2)return;box.dataset.carouselReady='1';let index=0;const dots=[...box.querySelectorAll('.photo-dots button')];const show=n=>{index=(n+imgs.length)%imgs.length;imgs.forEach((im,i)=>im.hidden=i!==index);dots.forEach((d,i)=>d.classList.toggle('active',i===index))};box.querySelector('.photo-nav.prev')?.addEventListener('click',e=>{e.stopPropagation();show(index-1)});box.querySelector('.photo-nav.next')?.addEventListener('click',e=>{e.stopPropagation();show(index+1)});dots.forEach((d,i)=>d.addEventListener('click',e=>{e.stopPropagation();show(i)}));box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(index+1);if(e.key==='ArrowRight')show(index-1)});box.tabIndex=0;});}
 initProductCarousels();
@@ -515,6 +520,10 @@ const gallery=document.querySelector('.gallery-grid');if(gallery){const lightbox
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')move(1);if(e.key==='ArrowRight')move(-1)});
 })();
+// Always start at the home hero on a fresh visit or refresh (unless a deep link was requested).
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+if(!location.hash){window.scrollTo(0,0);window.addEventListener('pageshow',()=>{if(!location.hash)window.scrollTo(0,0)});}
+
 (function(){const btn=document.getElementById('backToTop');if(!btn)return;const update=()=>btn.classList.toggle('visible',window.scrollY>360);window.addEventListener('scroll',update,{passive:true});update();btn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));})();
 </script>
 
