@@ -380,8 +380,8 @@ footer{background:#211f1d;color:white;padding:28px 0}.footer-inner{display:flex;
   }
 }
 
-/* FINAL MOBILE OVERRIDE — authoritative 4 + 3 full-width category layout */
-@media screen and (max-width:700px){
+/* FINAL MOBILE FIX — flex rows avoid the narrow-column grid collapse. */
+@media screen and (max-width: 700px){
   .menu-navigation{
     display:block !important;
     width:100% !important;
@@ -394,40 +394,41 @@ footer{background:#211f1d;color:white;padding:28px 0}.footer-inner{display:flex;
     margin:0 0 14px !important;
   }
   #menuTabs{
-    display:grid !important;
-    grid-template-columns:repeat(12,minmax(0,1fr)) !important;
-    grid-template-rows:none !important;
-    grid-auto-rows:minmax(54px,auto) !important;
-    grid-auto-flow:row !important;
+    display:flex !important;
+    flex-flow:row wrap !important;
+    align-items:stretch !important;
+    justify-content:space-between !important;
     gap:9px !important;
     width:100% !important;
     box-sizing:border-box !important;
-    justify-items:stretch !important;
-    align-items:stretch !important;
   }
-  #menuTabs>.tab,
-  #menuTabs>.tab:nth-child(n){
-    grid-column:span 3 !important;
+  #menuTabs > .tab,
+  #menuTabs > .tab:nth-child(n){
     display:flex !important;
-    align-items:center !important;
-    justify-content:center !important;
-    width:100% !important;
+    flex:0 0 calc((100% - 27px) / 4) !important;
+    width:calc((100% - 27px) / 4) !important;
     min-width:0 !important;
+    max-width:calc((100% - 27px) / 4) !important;
     min-height:54px !important;
     height:auto !important;
     box-sizing:border-box !important;
+    align-items:center !important;
+    justify-content:center !important;
     margin:0 !important;
-    padding:10px 8px !important;
+    padding:10px 7px !important;
     font-size:12px !important;
     line-height:1.4 !important;
     text-align:center !important;
     white-space:normal !important;
     word-break:normal !important;
-    overflow-wrap:normal !important;
+    overflow-wrap:break-word !important;
+    border-radius:12px !important;
   }
-  #menuTabs>.tab:nth-child(5):nth-last-child(3){grid-column:1 / span 4 !important}
-  #menuTabs>.tab:nth-child(6):nth-last-child(2){grid-column:5 / span 4 !important}
-  #menuTabs>.tab:nth-child(7):last-child{grid-column:9 / span 4 !important}
+  #menuTabs > .tab:nth-child(n+5){
+    flex-basis:calc((100% - 18px) / 3) !important;
+    width:calc((100% - 18px) / 3) !important;
+    max-width:calc((100% - 18px) / 3) !important;
+  }
 }
 
 </style>
