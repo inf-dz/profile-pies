@@ -416,6 +416,10 @@ let activeGroup=0;
 // This keeps the public menu in sync with groups added through the dashboard.
 function buildPieTabs(){
   if(!menuTabs)return;
+  // Keep the drinks/add-ons order saved by the dashboard before rebuilding pie tabs.
+  const otherPanelOrder=[...menuTabs.querySelectorAll('button[data-panel]')]
+    .map(button=>button.dataset.panel)
+    .filter(panelId=>panelId==='drinks'||panelId==='addons');
   menuTabs.replaceChildren();
   pieGroups.forEach((group,index)=>{
     const button=document.createElement('button');
@@ -429,7 +433,7 @@ function buildPieTabs(){
     button.append(label);
     menuTabs.append(button);
   });
-  ['drinks','addons'].forEach((panelId)=>{
+  (otherPanelOrder.length?otherPanelOrder:['drinks','addons']).forEach((panelId)=>{
     const button=document.createElement('button');
     button.type='button';
     button.className='tab';
